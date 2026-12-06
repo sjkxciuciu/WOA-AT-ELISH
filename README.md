@@ -65,6 +65,23 @@
 - 测试签名证书和私钥：驱动用自签测试证书签名，需要在 Windows 里打开测试签名。
 - 脚本里的本地路径写成了 `<ROOT>`（原来的工作目录）或 `D:\win11arm\...`，使用前要改成你自己的路径。
 
+## 致谢 / 原作者
+
+这个移植用到或参考了下面这些项目和作者的成果：
+
+| 项目 / 作者 | 用在哪里 |
+|---|---|
+| [Renegade Project / edk2-msm](https://github.com/edk2-porting/edk2-msm) | UEFI 的基础源码树（BSD-2-Clause） |
+| 朋友的 elish UEFI（v182 / v183） | GPU 刷入包用的 fgpu UEFI：内存识别、ESP 查找、USB 修复 |
+| [Mesa](https://gitlab.freedesktop.org/mesa/mesa)（freedreno / turnip、zink、d3d10umd） | GPU 用户态驱动和 Vulkan 驱动的基础（MIT） |
+| Gustave Monce、[theR4K/SynapticsTouch](https://github.com/theR4K/SynapticsTouch)、Bingxing Wang | 触控驱动的基础（MIT） |
+| [DXVK](https://github.com/doitsujin/dxvk) | D3D8–11 转 Vulkan（zlib） |
+| [vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton) | D3D12 转 Vulkan（LGPL-2.1） |
+| [Khronos Vulkan-Loader](https://github.com/KhronosGroup/Vulkan-Loader) | Vulkan loader（Apache-2.0） |
+| [utmapp/viogpu-wddm](https://github.com/utmapp/viogpu-wddm) | ARM64X 用户态驱动的做法参考 |
+| Silicium 项目的 SM8250 ACPI 资料 | DSDT 参考（只在本地使用，没有放进仓库） |
+| Linux 内核（msm/adreno、btqca、pcie-qcom、arm-smmu、gcc-sm8250 等） | 硬件初始化流程参考 |
+
 ## 许可
 
 - 来自上游的文件保留各自原来的许可：Mesa 和触控驱动是 MIT，edk2-msm 是 BSD-2-Clause。
