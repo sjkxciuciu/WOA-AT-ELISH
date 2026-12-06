@@ -332,6 +332,51 @@ Return Value:
             ElishStatus(controller->FxDevice, L"ElishLastXY",
                 ((ULONG)obj->x << 16) | obj->y);
         }
+
+        //
+        // elish v9 (2026-11-21): a stuck controller.  On the D1b-3k boot (GPU
+        // brought up ~38 s after boot, overlapping the touch firmware download)
+        // the event buffer read the same non-idle, finger-less 79 bytes for the
+        // whole session (0x9200 frames, ElishLastFrame == ElishLastNonIdle,
+        // first slot byte 0x59), FwState 0xA1, no 0xFD/0xFE frames - so the v7
+        // watchdog recovery never ran and touch was dead.  A real touch parses
+        // as a finger and its frames change; a frame that stays byte-identical,
+        // non-idle and finger-less for ~2 s (240 frames at ~120 Hz) means the
+        // firmware in SRAM is bad: download it again (as the watchdog path
+        // does), at most 8 times per boot.
+        //
+        {
+            static unsigned char lastBad[24];
+            static ULONG sameBad = 0, stuckRecoveries = 0;
+
+            if (busy && !finger && RtlCompareMemory(point, lastBad, sizeof(lastBad)) == sizeof(lastBad))
+            {
+                sameBad++;
+            }
+            else
+            {
+                sameBad = 0;
+                RtlCopyMemory(lastBad, point, sizeof(lastBad));
+            }
+            if (sameBad >= 240 && stuckRecoveries < 100)   /* >= 2 s apart, so ~100 tries cover minutes */
+            {
+                NTSTATUS fwStatus;
+                unsigned char state = 0;
+
+                sameBad = 0;
+                stuckRecoveries++;
+                fwStatus = NVTLoadFirmwareFile(controller->FxDevice, SpbContext);
+                if (NT_SUCCESS(fwStatus))
+                    state = nvt_wait_fw_init(SpbContext);
+                nt36xxx_set_page(SpbContext, EVENT_BUF_ADDR);
+                RtlFillMemory(lastBad, sizeof(lastBad), 0xFF);
+                ElishStatus(controller->FxDevice, L"ElishStuckRecoveries", stuckRecoveries);
+                ElishStatus(controller->FxDevice, L"ElishStuckRecoverStatus", (ULONG)fwStatus);
+                ElishStatus(controller->FxDevice, L"ElishStuckRecoverState", state);
+                status = STATUS_DEVICE_NOT_READY;
+                goto exit;
+            }
+        }
     }
 
     pen_format_id = point[65];

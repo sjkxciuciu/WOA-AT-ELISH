@@ -29,6 +29,7 @@
 #include <gpio.h>
 #include <device.h>
 #include <nt36xxx/ntinternal.h>
+#include <nt36xxx/ntfwupdate.h>   /* v10: firmware reload from the poll thread */
 #include <report.h>
 #include <touch_power/touch_power.h>
 #include <device.tmh>
@@ -88,9 +89,14 @@ ElishStatusBinary(
     WdfRegistryClose(key);
 }
 
+// v9 (2026-11-21): the v8 Wi-Fi diagnostics (SMMU / PCIe register reads from the touch poll
+// thread) are compiled out; elish_wifidiag.c is parked as elish_wifidiag.c.off.
+#define ELISH_WIFIDIAG 0
+#if ELISH_WIFIDIAG
 VOID ElishWifiDiagStart(VOID);
 VOID ElishWifiDiagStop(VOID);
 VOID ElishWifiDiagSnapshot(WDFDEVICE Dev, PVOID GccMap, ULONG Count);
+#endif
 
 VOID
 ElishPollThread(
@@ -112,11 +118,15 @@ ElishPollThread(
 
     period.QuadPart = -80000;   // 8 ms
     ElishStatus(devContext->FxDevice, L"ElishPollRunning", 1);
+#if ELISH_WIFIDIAG
     ElishWifiDiagStart();
+#endif
+    UNREFERENCED_PARAMETER(wdiag);
 
     while (KeWaitForSingleObject(&devContext->PollStop, Executive, KernelMode,
                FALSE, &period) == STATUS_TIMEOUT)
     {
+#if ELISH_WIFIDIAG
         // Wi-Fi diagnostics (elish_wifidiag.c): every ~4 s for the first
         // 10 minutes, so the Code 10 start attempt is covered.
         if (loops % 512 == 0 && wdiag < 150)
@@ -124,6 +134,7 @@ ElishPollThread(
             ElishWifiDiagSnapshot(devContext->FxDevice,
                 devContext->I2CContext.GccMap, ++wdiag);
         }
+#endif
 
 
         // Diagnostics: publish the IRQ count every ~2 s while it changes.
@@ -131,6 +142,42 @@ ElishPollThread(
         {
             written = irqs;
             ElishStatus(devContext->FxDevice, L"ElishIrqCount", irqs);
+        }
+
+        //
+        // v10 (2026-11-21): a silent controller.  The firmware reports ~120 frames a
+        // second even with no finger; on the D1b-4a boot the IRQs stopped for good
+        // ~15 s after the driver started (ElishIrqCount 0x6d3, frames idle and valid
+        // until then) - about when the PEP brought the GPU up - and nothing ever
+        // recovered (the frame-based recoveries need frames).  After 2 s without an
+        // IRQ download the firmware again; up to 60 times per boot, at least 2 s
+        // apart (the silence has to build up again each time).
+        //
+        {
+            static ULONG lastIrqs = 0, quietLoops = 0, silentRecoveries = 0;
+
+            if (irqs != lastIrqs)
+            {
+                lastIrqs = irqs;
+                quietLoops = 0;
+            }
+            else if (devContext->DiagnosticMode == FALSE && ++quietLoops >= 250 &&
+                     irqs > 0 && silentRecoveries < 60)
+            {
+                NTSTATUS fwStatus;
+                unsigned char state = 0;
+
+                quietLoops = 0;
+                silentRecoveries++;
+                fwStatus = NVTLoadFirmwareFile(devContext->FxDevice, &devContext->I2CContext);
+                if (NT_SUCCESS(fwStatus))
+                    state = nvt_wait_fw_init(&devContext->I2CContext);
+                nt36xxx_set_page(&devContext->I2CContext, EVENT_BUF_ADDR);
+                ElishStatus(devContext->FxDevice, L"ElishSilentRecoveries", silentRecoveries);
+                ElishStatus(devContext->FxDevice, L"ElishSilentRecoverStatus", (ULONG)fwStatus);
+                ElishStatus(devContext->FxDevice, L"ElishSilentRecoverState", state);
+                ElishStatus(devContext->FxDevice, L"ElishSilentAtIrq", irqs);
+            }
         }
 
         if (devContext->DiagnosticMode != FALSE ||
@@ -146,7 +193,9 @@ ElishPollThread(
             &devContext->ReportContext);
     }
 
+#if ELISH_WIFIDIAG
     ElishWifiDiagStop();
+#endif
     PsTerminateSystemThread(STATUS_SUCCESS);
 }
 
