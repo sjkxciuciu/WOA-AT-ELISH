@@ -1,0 +1,11 @@
+uefi/
+winpe/
+platform-tools/
+logs/
+*.img
+*.sys
+*.bin
+*.fw
+*.elf
+*.dll
+*.exe

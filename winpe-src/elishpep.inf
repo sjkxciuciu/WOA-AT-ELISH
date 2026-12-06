@@ -1,0 +1,32 @@
+; elish SM8250 PEP (own driver, qcpep8250.sys v0.36) for ACPI\QCOM2519.  Copied to
+; C:\Windows\INF\oem96.inf by the GPU package; the device is bound offline (registry), this
+; file only describes the binding.
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Prov%
+DriverVer   = 12/06/2026,26.12.6.36
+
+[Manufacturer]
+%Prov% = Elish, NTarm64
+
+[Elish.NTarm64]
+%Desc% = ElishPep, ACPI\QCOM2519
+
+[ElishPep.NT]
+
+[ElishPep.NT.Services]
+AddService = qcpep, 0x00000002, ElishPep_Svc
+
+[ElishPep_Svc]
+DisplayName    = %Desc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\qcpep8250.sys
+LoadOrderGroup = Base
+
+[Strings]
+Prov = "elish"
+Desc = "elish SM8250 PEP"
