@@ -1,0 +1,18 @@
+[Defines]
+  INF_VERSION                    = 0x00010019
+  BASE_NAME                      = ElishPayloadTest
+  FILE_GUID                      = C76EFD47-3ED9-44D6-8432-8D72A8730B53
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = UefiMain
+
+[Sources]
+  ElishPayloadTest.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiBootServicesTableLib

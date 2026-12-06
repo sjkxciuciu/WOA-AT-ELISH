@@ -1,7 +1,7 @@
-uefi/
-winpe/
-platform-tools/
-logs/
+/gpu-flash-package/uefi/
+/gpu-flash-package/winpe/
+/gpu-flash-package/platform-tools/
+/gpu-flash-package/logs/
 *.img
 *.sys
 *.bin
@@ -9,3 +9,10 @@ logs/
 *.elf
 *.dll
 *.exe
+*.dtb
+*.aml
+*.pfx
+*.cer
+*.mbn
+*.tlv
+*.wim

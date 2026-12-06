@@ -1,0 +1,40 @@
+/*
+ * elish D1b-2f (2026-11-21): version resource for elishumd.dll.
+ *
+ * dwm.exe asks IDXGIAdapter::CheckInterfaceSupport(IID_ID3D10Device, &umdVersion) before it creates
+ * any device (dwmcore CD3DDevice::GetMaxFeatureLevel).  DXGI loads the UMD (OpenAdapter -> GetCaps ->
+ * GetSupportedVersions -> CloseAdapter, exactly the sequence in every D1b-2 trace) and returns the
+ * driver's file version, read with GetFileVersionInfoExW / VerQueryValueW.  elishumd.dll had no
+ * resources at all, so the check failed and DWM never called D3D11CreateDevice.
+ * .22 (D1b-2g): bumped so dxgiadaptercache.exe re-checks the adapter (it was refused by the gate in the
+ * D1b-2f run and may have cached "unsupported").
+ */
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION     31,0,2611,22
+ PRODUCTVERSION  31,0,2611,22
+ FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+ FILEFLAGS       0
+ FILEOS          VOS_NT_WINDOWS32
+ FILETYPE        VFT_DRV
+ FILESUBTYPE     VFT2_DRV_DISPLAY
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName",      "elish"
+      VALUE "FileDescription",  "Qualcomm Adreno 650 (elish) Direct3D user-mode driver (Mesa d3d10umd + zink)"
+      VALUE "FileVersion",      "31.0.2611.22"
+      VALUE "InternalName",     "elishumd"
+      VALUE "OriginalFilename", "elishumd.dll"
+      VALUE "ProductName",      "elish GPU driver"
+      VALUE "ProductVersion",   "31.0.2611.22"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

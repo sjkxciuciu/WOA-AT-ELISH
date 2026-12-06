@@ -1,0 +1,16 @@
+[Defines]
+  INF_VERSION = 0x00010005
+  BASE_NAME = ElishBootModeTest
+  FILE_GUID = 1b430620-642d-4689-b158-3021b5a89ef1
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT = ElishBootModeEntry
+[Sources]
+  ElishBootModeTest.c
+[Packages]
+  MdePkg/MdePkg.dec
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+[Depex]
+  TRUE

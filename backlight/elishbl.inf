@@ -1,0 +1,53 @@
+;
+; elishbl.inf - Xiaomi Pad 5 Pro (elish) KTZ8866 display backlight
+;
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+CatalogFile = elishbl.cat
+DriverVer   = 10/29/2026,26.10.29.1
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles]
+elishbl.sys = 1
+
+[Manufacturer]
+%ProviderName% = Elish, NT$ARCH$.10.0...16299
+
+[Elish.NT$ARCH$.10.0...16299]
+%DeviceDesc% = ElishBl_Install, ACPI\ELSH0B12
+
+[ElishBl_Install.NT]
+CopyFiles = ElishBl_Files
+
+[ElishBl_Files]
+elishbl.sys
+
+[ElishBl_Install.NT.Services]
+AddService = elishbl, 0x00000002, ElishBl_Service
+
+[ElishBl_Service]
+DisplayName   = %DeviceDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\elishbl.sys
+
+[ElishBl_Install.NT.Wdf]
+KmdfService = elishbl, ElishBl_Wdf
+
+[ElishBl_Wdf]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+ProviderName = "elish"
+DiskName     = "elish backlight"
+DeviceDesc   = "elish KTZ8866 display backlight"

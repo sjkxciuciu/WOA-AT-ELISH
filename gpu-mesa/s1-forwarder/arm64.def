@@ -1,0 +1,5 @@
+LIBRARY elishumd.dll
+EXPORTS
+  OpenAdapter10=elishumd_arm64.OpenAdapter10
+  OpenAdapter10_2=elishumd_arm64.OpenAdapter10_2
+

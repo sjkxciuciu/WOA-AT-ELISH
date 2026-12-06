@@ -1,0 +1,69 @@
+;
+; elishbt.inf - QCA6390 Bluetooth HCI transport (UART, direct register access)
+; for the Xiaomi Pad 5 Pro (elish).  Binds to the elish DSDT device BTH0
+; (_HID ELSH0B10); the driver reports a child that the inbox bth.inf binds
+; to BthMini (MS_BTHX_BTHMINI).  Bluetooth firmware from the tablet's stock
+; ROM (bluetooth.img /image): htbtfw20.tlv (rampatch), htnv20.bin (NVM).
+;
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+DriverVer   = 10/26/2026,26.10.26.1
+CatalogFile = elishbt.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %Disk%,,,""
+
+[SourceDisksFiles]
+elishbt.sys  = 1,,
+htbtfw20.tlv = 1,,
+htnv20.bin   = 1,,
+
+[Manufacturer]
+%Mfg% = Elish,NT$ARCH$.10.0...16299
+
+[Elish.NT$ARCH$.10.0...16299]
+%Device.Desc% = ElishBt, ACPI\ELSH0B10
+
+[ElishBt.NT]
+CopyFiles = ElishBt.Copy
+AddReg    = ElishBt.Reg
+
+; The driver runs from the driver store (DIRID 13) and loads its firmware
+; from the same directory.
+[ElishBt.Reg]
+HKR,,"ElishBtFwDir",0x00000000,"%13%"
+
+[ElishBt.Copy]
+elishbt.sys
+htbtfw20.tlv
+htnv20.bin
+
+[ElishBt.NT.Services]
+AddService = elishbt, 0x00000002, ElishBt.Service
+
+[ElishBt.Service]
+DisplayName   = %Service.Desc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\elishbt.sys
+
+[ElishBt.NT.Wdf]
+KmdfService = elishbt, ElishBt.Wdf
+
+[ElishBt.Wdf]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+Provider     = "elish port"
+Mfg          = "Qualcomm (elish port)"
+Disk         = "elishbt install disk"
+Device.Desc  = "QCA6390 Bluetooth UART transport (elish)"
+Service.Desc = "elish QCA6390 Bluetooth transport"
